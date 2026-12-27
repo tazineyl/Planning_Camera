@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Cinéma Caméra • Meknès — Programme de la semaine</title>
+  <meta name="description" content="Programme hebdomadaire et horaires des séances du Cinéma Caméra de Meknès, salle historique Art déco fondée en 1938." />
+
+  <!-- Google Fonts : Josefin Sans (Art Déco 1930s), Plus Jakarta Sans (UI ultra lisible), Cairo (Support Arabe élégant) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Josefin+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuration Tailwind inspirée de l'affiche officielle du Cinéma Caméra -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            velvet: '#140809',
+            burgundy: '#751616',
+            card: '#220E10',
+            cardHover: '#2C1215',
+            crimson: '#9E1F1E',
+            crimsonDark: '#6E1313',
+            parchment: '#F6DFC9',
+            peach: '#F5C7A9',
+            brass: '#E2B68A',
+            brassLight: '#F6DFC9',
+            cream: '#FAF0E6',
+            muted: '#D7BCAE'
+          },
+          fontFamily: {
+            deco: ['"Josefin Sans"', '"Cairo"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SheetJS (Lecture du fichier programme.xlsx côté navigateur) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* Prévention stricte de tout débordement horizontal sur smartphone */
+    html, body {
+      background-color: #140809;
+      color: #FAF0E6;
+      overflow-x: hidden;
+      width: 100%;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    /* Ambiance rideau rouge bordeaux & cadre parchemin inspirée de l'affiche officielle */
+    .cinema-spotlight {
+      background:
+        radial-gradient(ellipse 95% 45% at 50% 0%, rgba(158, 31, 30, 0.52) 0%, rgba(117, 22, 22, 0.25) 48%, rgba(20, 8, 9, 0) 85%),
+        linear-gradient(180deg, #5C1111 0%, #260B0C 280px, #140809 560px);
+    }
+
+    /* Bandeau supérieur bordeaux profond façon affiche Caméra */
+    .poster-header-band {
+      background: linear-gradient(180deg, rgba(117, 22, 22, 0.94) 0%, rgba(92, 17, 17, 0.88) 100%);
+      border-bottom: 1px solid rgba(246, 223, 201, 0.24);
+    }
+
+    /* Masquage propre de la scrollbar horizontale sur la barre des jours */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Cartes films rouge sombre velours & filet parchemin */
+    .film-card {
+      background: linear-gradient(165deg, #2D1012 0%, #1C0A0B 100%);
+      border: 1px solid rgba(246, 223, 201, 0.24);
+      box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.72);
+      transition: border-color 240ms ease, box-shadow 240ms ease;
+    }
+    .film-card:hover {
+      border-color: rgba(246, 223, 201, 0.45);
+    }
+
+    /* Cartouche titre parchemin inspiré des étiquettes crème sous les affiches */
+    .title-cartouche {
+      background: linear-gradient(180deg, #F8E5D2 0%, #EED0B5 100%);
+      color: #200D0D;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Pilule du jour actif : crème parchemin & pêche chaud */
+    .day-pill-active {
+      background: linear-gradient(135deg, #F6DFC9 0%, #F5C7A9 100%);
+      color: #1E0A0A;
+      border-color: #F6DFC9;
+      box-shadow: 0 4px 18px -2px rgba(245, 199, 169, 0.38);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card-in {
+      animation: fadeSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col cinema-spotlight selection:bg-crimson selection:text-cream">
+
+  <!-- ===================================================================== -->
+  <!-- EN-TÊTE FIDÈLE AU MONOGRAMME ART DÉCO "CAMERA" DE L'AFFICHE           -->
+  <!-- ===================================================================== -->
+  <header class="relative pt-4 pb-5 px-4 text-center poster-header-band">
+    <div class="max-w-2xl mx-auto">
+
+      <!-- Barre supérieure : Patrimoine 1938 & Réseaux Sociaux Officiels -->
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-deco text-[10px] sm:text-xs tracking-[0.24em] text-parchment/85 uppercase pl-1">
+          Meknès • Depuis 1938
+        </span>
+
+        <div class="flex items-center gap-2">
+          <!-- Instagram Officiel -->
+          <a
+            href="https://www.instagram.com/cinema.camera/?hl=fr"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Suivre le Cinéma Caméra de Meknès sur Instagram"
+            class="w-11 h-11 rounded-xl bg-velvet/55 border border-parchment/30 text-parchment hover:bg-parchment hover:text-velvet active:scale-95 transition-all duration-200 inline-flex items-center justify-center shadow-sm"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+
+          <!-- Facebook Officiel -->
+          <a
+            href="https://www.facebook.com/Cinema.camera1/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Suivre le Cinéma Caméra de Meknès sur Facebook"
+            class="w-11 h-11 rounded-xl bg-velvet/55 border border-parchment/30 text-parchment hover:bg-parchment hover:text-velvet active:scale-95 transition-all duration-200 inline-flex items-center justify-center shadow-sm"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Monogramme géométrique Art Déco "CAMERA" inspiré du visuel officiel -->
+      <div class="flex justify-center my-1">
+        <svg viewBox="0 0 330 62" class="w-60 sm:w-72 h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAMERA">
+          <!-- C : grand arc géométrique -->
+          <path d="M52 10 A22 22 0 1 0 52 52" stroke="#F5C7A9" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- A : triangle Art Déco à traverse basse -->
+          <path d="M62 52 L82 9 L102 52 M68 41 H96" stroke="#F5C7A9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- M : pointes géométriques hautes -->
+          <path d="M114 52 V10 L135 36 L156 10 V52" stroke="#F5C7A9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- E : trois barres horizontales épurées -->
+          <path d="M202 10 H170 V52 H202 M170 31 H196" stroke="#F5C7A9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- R : fût droit, boucle haute et jambe oblique -->
+          <path d="M216 52 V10 H238 A11 11 0 0 1 238 32 H216 M233 32 L251 52" stroke="#F5C7A9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- A : triangle final -->
+          <path d="M263 52 L283 9 L303 52 M269 41 H297" stroke="#F5C7A9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 class="sr-only">Cinéma Caméra Meknès — Programme Cinéma</h1>
+      <p class="font-deco text-xs sm:text-sm font-bold tracking-[0.28em] text-peach uppercase mt-1">
+        Programme Cinéma
+      </p>
+
+      <!-- Période hebdomadaire mise à jour automatiquement -->
+      <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-velvet/60 border border-parchment/30 text-xs text-parchment shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-peach animate-pulse"></span>
+        <span id="weekRangeLabel" class="font-medium tracking-wide">Programme de la semaine</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- NAVIGATION PAR JOURS (STICKY, OPTIMISÉE POUCE, MERCREDI -> MARDI)     -->
+  <!-- ===================================================================== -->
+  <nav
+    aria-label="Sélection du jour de projection"
+    class="sticky top-0 z-30 bg-[#1A090A]/95 backdrop-blur-md border-b border-parchment/20 py-2.5 shadow-lg"
+  >
+    <div class="max-w-2xl mx-auto relative">
+      <div
+        id="dayPillsContainer"
+        role="tablist"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 scroll-smooth"
+      >
+        <!-- Pilules injectées dynamiquement par JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENU PRINCIPAL : LISTE DES SÉANCES DU JOUR                         -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-5 pt-5 pb-12">
+
+    <!-- En-tête du jour actif + compteur unique et propre -->
+    <div class="flex items-baseline justify-between mb-4 px-0.5 gap-2">
+      <div>
+        <h2 id="selectedDayHeading" class="font-deco text-lg sm:text-xl font-bold tracking-wider uppercase text-parchment">
+          Séances du jour
+        </h2>
+        <p class="text-xs text-muted mt-0.5">Films et horaires à l'affiche</p>
+      </div>
+      <span id="filmsCountBadge" class="shrink-0 text-xs font-semibold text-peach bg-card border border-parchment/25 px-3 py-1 rounded-full">
+        —
+      </span>
+    </div>
+
+    <!-- Conteneur des cartes films -->
+    <section id="moviesListContainer" aria-live="polite" class="space-y-3.5">
+      <!-- Cartes injectées dynamiquement -->
+    </section>
+
+    <!-- Filet décoratif Art Déco de bas de programmation -->
+    <div class="mt-10 mb-6 flex items-center justify-center gap-3 opacity-70" aria-hidden="true">
+      <span class="h-[1px] w-14 bg-gradient-to-r from-transparent to-peach"></span>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="8" y="1.5" width="9.2" height="9.2" transform="rotate(45 8 1.5)" stroke="#F5C7A9" stroke-width="1.1"/>
+        <rect x="8" y="4.5" width="5" height="5" transform="rotate(45 8 4.5)" fill="#9E1F1E"/>
+      </svg>
+      <span class="h-[1px] w-14 bg-gradient-to-l from-transparent to-peach"></span>
+    </div>
+
+    <!-- Encart Infos Pratiques & Tarifs -->
+    <section class="rounded-2xl bg-card/85 border border-parchment/25 p-4 sm:p-5 text-xs sm:text-sm text-muted space-y-4 shadow-lg">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <span class="font-deco uppercase tracking-widest text-parchment text-xs sm:text-sm font-bold">
+          Infos Salle &amp; Billetterie
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[11px] text-parchment bg-crimson/40 border border-peach/35 px-2.5 py-0.5 rounded-full">
+          Billets disponibles sur place au Cinéma Caméra
+        </span>
+      </div>
+
+      <!-- Grille visuelle des Tarifs -->
+      <div class="space-y-2.5 pt-0.5">
+        <p class="font-deco uppercase tracking-[0.18em] text-[10px] sm:text-[11px] text-peach font-semibold">
+          Tarifs des séances
+        </p>
+
+        <!-- Tarifs Standards : Orchestre, Balcon, Loge -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="rounded-xl bg-velvet/80 border border-parchment/20 px-2.5 py-2.5 text-center flex flex-col items-center justify-center">
+            <span class="font-deco uppercase tracking-wider text-[10px] sm:text-xs text-parchment/85">Orchestre</span>
+            <span class="text-peach font-extrabold text-sm sm:text-base mt-0.5">30 <span class="text-[11px] font-semibold">dhs</span></span>
+          </div>
+
+          <div class="rounded-xl bg-velvet/80 border border-parchment/20 px-2.5 py-2.5 text-center flex flex-col items-center justify-center">
+            <span class="font-deco uppercase tracking-wider text-[10px] sm:text-xs text-parchment/85">Balcon</span>
+            <span class="text-peach font-extrabold text-sm sm:text-base mt-0.5">40 <span class="text-[11px] font-semibold">dhs</span></span>
+          </div>
+
+          <div class="rounded-xl bg-velvet/80 border border-parchment/20 px-2.5 py-2.5 text-center flex flex-col items-center justify-center">
+            <span class="font-deco uppercase tracking-wider text-[10px] sm:text-xs text-parchment/85">Loge</span>
+            <span class="text-peach font-extrabold text-sm sm:text-base mt-0.5">120 <span class="text-[11px] font-semibold">dhs</span></span>
+          </div>
+        </div>
+
+        <!-- Tarifs Enfants -->
+        <div class="rounded-xl bg-velvet/60 border border-parchment/15 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span class="font-deco uppercase tracking-[0.16em] text-[10px] sm:text-[11px] text-parchment font-semibold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rotate-45 bg-peach inline-block"></span>
+            Tarifs Enfants
+          </span>
+          <div class="flex items-center flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-card border border-parchment/20 text-xs">
+              <span class="text-muted">Orchestre :</span>
+              <strong class="text-peach font-bold">20 dhs</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-card border border-parchment/20 text-xs">
+              <span class="text-muted">Balcon :</span>
+              <strong class="text-peach font-bold">20 dhs</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Légende des versions -->
+      <p class="leading-relaxed text-xs text-muted pt-2 border-t border-parchment/15">
+        Versions proposées :
+        <strong class="text-parchment font-semibold">VF</strong> (Version Française) •
+        <strong class="text-parchment font-semibold">VOSTF / VOSTFR</strong> (Version Originale Sous-Titrée Français) •
+        <strong class="text-parchment font-semibold">VO AR</strong> (Version Originale Arabe / Darija).
+      </p>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PIED DE PAGE ART DÉCO PUBLIC & RÉSEAUX SOCIAUX OFFICIELS              -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-brass/20 bg-[#0A0809] py-8 px-4 text-center">
+    <div class="max-w-2xl mx-auto space-y-5">
+
+      <!-- Identité & Adresse officielle -->
+      <div>
+        <p class="font-deco text-sm sm:text-base tracking-[0.22em] text-brassLight uppercase font-semibold">
+          Cinéma Caméra • Meknès
+        </p>
+        <p class="text-xs text-muted mt-1">
+          Avenue Mohammed V, Ville Nouvelle, Meknès • Maroc
+        </p>
+      </div>
+
+      <!-- Boutons Réseaux Sociaux Officiels (Cibles tactiles confortables >= 44px) -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto pt-1">
+        <a
+          href="https://www.instagram.com/cinema.camera/?hl=fr"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Rejoindre le Cinéma Caméra sur Instagram"
+          class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-card border border-brass/35 text-cream hover:bg-crimson hover:border-crimson active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2.5 shadow-md"
+        >
+          <svg class="w-5 h-5 text-brassLight shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span class="font-deco text-xs sm:text-sm uppercase tracking-[0.16em] font-semibold">
+            Instagram
+          </span>
+        </a>
+
+        <a
+          href="https://www.facebook.com/Cinema.camera1/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Rejoindre le Cinéma Caméra sur Facebook"
+          class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-card border border-brass/35 text-cream hover:bg-crimson hover:border-crimson active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2.5 shadow-md"
+        >
+          <svg class="w-5 h-5 text-brassLight shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+          </svg>
+          <span class="font-deco text-xs sm:text-sm uppercase tracking-[0.16em] font-semibold">
+            Facebook
+          </span>
+        </a>
+      </div>
+
+      <p class="text-[11px] text-muted/65 pt-1">
+        © Cinéma Caméra Meknès • Patrimoine Cinématographique Marocain depuis 1938
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE APPLICATIVE (LECTURE EXCEL ANTI-CACHE, REGROUPEMENT & UI)     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. CONFIGURATION DE LA SEMAINE CINÉMA (MERCREDI -> MARDI)
+       * ------------------------------------------------------------------- */
+      const CINEMA_DAYS = [
+        { key: 'mercredi', label: 'Mercredi', shortLabel: 'Mer', jsDay: 3 },
+        { key: 'jeudi',    label: 'Jeudi',    shortLabel: 'Jeu', jsDay: 4 },
+        { key: 'vendredi', label: 'Vendredi', shortLabel: 'Ven', jsDay: 5 },
+        { key: 'samedi',   label: 'Samedi',   shortLabel: 'Sam', jsDay: 6 },
+        { key: 'dimanche', label: 'Dimanche', shortLabel: 'Dim', jsDay: 0 },
+        { key: 'lundi',    label: 'Lundi',    shortLabel: 'Lun', jsDay: 1 },
+        { key: 'mardi',    label: 'Mardi',    shortLabel: 'Mar', jsDay: 2 }
+      ];
+
+      const MONTHS_SHORT_FR = [
+        'Jan.', 'Fév.', 'Mars', 'Avr.', 'Mai', 'Juin',
+        'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'
+      ];
+
+      const DEFAULT_WEEK_START_ISO = '2026-12-23';
+      const DEFAULT_PERIOD_TEXT = 'Du Mercredi 23 Décembre 2026 au Mardi 29 Décembre 2026';
+
+      /* -------------------------------------------------------------------
+       * 2. PROGRAMMATION DE SECOURS (SEMAINE DU 23 AU 29 DÉCEMBRE 2026)
+       * ------------------------------------------------------------------- */
+      const SYNOPSES_DEFAULT = {
+        'HADOOTA': "Hadoota, un quadragénaire au tempérament imprévisible, ne se souvient plus de l'endroit où il a caché un témoin clé. Contraint de consulter une hypnothérapeute pour explorer sa mémoire, il affronte ses anciens ennemis et ses propres secrets dans une comédie à suspense pleine de rebondissements.",
+        'AVENGERS DOOMSDAY': "Alors que des incursions provoquent l'effondrement progressif du Multivers, les Avengers, les Wakandais, les Quatre Fantastiques et les X-Men unissent leurs forces face à une menace existentielle sans précédent : Victor von Doom.",
+        'HAYBOUCH': "Au cœur d'un quartier marocain vibrant au rythme de l'épopée des Lions de l'Atlas, un jeune garçon rêve de transformer son destin et de bâtir un avenir meilleur, entre espoirs familiaux, humour chaleureux et réalités sociales.",
+        'JUMANJI OPEN WORLD': "Nos héros pensaient avoir laissé derrière eux les jungles imprévisibles de Jumanji. Mais le jeu s'affranchit désormais de sa console pour envahir le monde réel, transformant chaque quartier en un niveau spectaculaire à franchir.",
+        'BENT LAFCHOUCH': "Comédie familiale marocaine pétillante : un père prêt à tout tente d'orienter le mariage de sa fille unique grâce à une ruse inattendue, mais la jeune femme réplique par un stratagème tout aussi malicieux qui déclenche une cascade de quiproquos.",
+        'DUNE 3': "Douze ans après son accession au trône impérial, Paul Atréides règne sur l'univers connu tandis que la guerre sainte menée en son nom lui échappe. Cerné par une conspiration de l'ombre, l'Empereur affronte le prix tragique de ses visions.",
+        'ANGRY BIRDS 3': "Sur l'Île des Oiseaux en fête, Red et sa bande d'inséparables compagnons relèvent un double défi explosif : gérer les turbulences de la vie de famille tout en déjouant une nouvelle menace givrée. Une aventure d'animation pour petits et grands."
+      };
+
+      const FALLBACK_ROWS = [
+        // HADOOTA
+        { titre: 'HADOOTA', jour: 'Mercredi', heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'hadoota.jpg', synopsis: SYNOPSES_DEFAULT['HADOOTA'] },
+        { titre: 'HADOOTA', jour: 'Dimanche', heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'hadoota.jpg', synopsis: '' },
+        { titre: 'HADOOTA', jour: 'Mardi',    heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'hadoota.jpg', synopsis: '' },
+
+        // AVENGERS DOOMSDAY
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Mercredi', heure: '16H45', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: SYNOPSES_DEFAULT['AVENGERS DOOMSDAY'] },
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Jeudi',    heure: '17H00', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: '' },
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Vendredi', heure: '17H00', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: '' },
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Samedi',   heure: '17H15', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: '' },
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Dimanche', heure: '16H45', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: '' },
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Lundi',    heure: '16H45', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: '' },
+        { titre: 'AVENGERS DOOMSDAY', jour: 'Mardi',    heure: '19H30', langue: 'VOSTF', mention: '', affiche: 'avengers-doomsday.jpg', synopsis: '' },
+
+        // HAYBOUCH
+        { titre: 'HAYBOUCH', jour: 'Mercredi', heure: '19H30', langue: 'VOSTF', mention: '', affiche: 'haybouch.jpg', synopsis: SYNOPSES_DEFAULT['HAYBOUCH'] },
+        { titre: 'HAYBOUCH', jour: 'Vendredi', heure: '19H45', langue: 'VOSTF', mention: '', affiche: 'haybouch.jpg', synopsis: '' },
+        { titre: 'HAYBOUCH', jour: 'Samedi',   heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'haybouch.jpg', synopsis: '' },
+        { titre: 'HAYBOUCH', jour: 'Mardi',    heure: '16H45', langue: 'VOSTF', mention: '', affiche: 'haybouch.jpg', synopsis: '' },
+
+        // JUMANJI OPEN WORLD (PREMIERE)
+        { titre: 'JUMANJI OPEN WORLD', jour: 'Jeudi', heure: '19H45', langue: 'VOSTF', mention: 'PREMIERE', affiche: 'jumanji-open-world.jpg', synopsis: SYNOPSES_DEFAULT['JUMANJI OPEN WORLD'] },
+        { titre: 'JUMANJI OPEN WORLD', jour: 'Lundi', heure: '19H30', langue: 'VOSTF', mention: 'PREMIERE', affiche: 'jumanji-open-world.jpg', synopsis: '' },
+
+        // BENT LAFCHOUCH
+        { titre: 'BENT LAFCHOUCH', jour: 'Jeudi',    heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'bent-lafchouch.jpg', synopsis: SYNOPSES_DEFAULT['BENT LAFCHOUCH'] },
+        { titre: 'BENT LAFCHOUCH', jour: 'Vendredi', heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'bent-lafchouch.jpg', synopsis: '' },
+        { titre: 'BENT LAFCHOUCH', jour: 'Lundi',    heure: '14H30', langue: 'VOSTF', mention: '', affiche: 'bent-lafchouch.jpg', synopsis: '' },
+
+        // DUNE 3
+        { titre: 'DUNE 3', jour: 'Samedi',   heure: '19H45', langue: 'VOSTF', mention: '', affiche: 'dune-3.jpg', synopsis: SYNOPSES_DEFAULT['DUNE 3'] },
+        { titre: 'DUNE 3', jour: 'Dimanche', heure: '19H30', langue: 'VOSTF', mention: '', affiche: 'dune-3.jpg', synopsis: '' },
+
+        // ANGRY BIRDS 3 (PREMIERE)
+        { titre: 'ANGRY BIRDS 3', jour: 'Samedi',   heure: '11H00', langue: 'VF', mention: 'PREMIERE', affiche: 'angry-birds-3.jpg', synopsis: SYNOPSES_DEFAULT['ANGRY BIRDS 3'] },
+        { titre: 'ANGRY BIRDS 3', jour: 'Dimanche', heure: '11H00', langue: 'VF', mention: 'PREMIERE', affiche: 'angry-birds-3.jpg', synopsis: '' }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 3. ÉTAT GLOBAL DE L'APPLICATION
+       * ------------------------------------------------------------------- */
+      function detectTodayKey() {
+        const currentJsDay = new Date().getDay();
+        const found = CINEMA_DAYS.find(function (d) { return d.jsDay === currentJsDay; });
+        return found ? found.key : 'mercredi';
+      }
+
+      const initialTodayKey = detectTodayKey();
+
+      const state = {
+        todayKey: initialTodayKey,
+        selectedDayKey: initialTodayKey,
+        dayDatesMap: {},
+        scheduleByDay: {}
+      };
+
+      /* -------------------------------------------------------------------
+       * 4. FONCTIONS UTILITAIRES (NORMALISATION, ÉCHAPPEMENT & VISUEL SVG)
+       * ------------------------------------------------------------------- */
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripAccents(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function slugifyTitle(title) {
+        return stripAccents(title)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'film';
+      }
+
+      function normalizeDayKey(rawDay) {
+        const cleaned = stripAccents(rawDay).toLowerCase().trim();
+        if (!cleaned) return null;
+        if (cleaned.indexOf('mer') === 0) return 'mercredi';
+        if (cleaned.indexOf('jeu') === 0) return 'jeudi';
+        if (cleaned.indexOf('ven') === 0) return 'vendredi';
+        if (cleaned.indexOf('sam') === 0) return 'samedi';
+        if (cleaned.indexOf('dim') === 0) return 'dimanche';
+        if (cleaned.indexOf('lun') === 0) return 'lundi';
+        if (cleaned.indexOf('mar') === 0) return 'mardi';
+        return null;
+      }
+
+      function normalizeTime(rawTime) {
+        if (rawTime instanceof Date && !isNaN(rawTime.getTime())) {
+          const hh = String(rawTime.getHours()).padStart(2, '0');
+          const mm = String(rawTime.getMinutes()).padStart(2, '0');
+          return hh + 'H' + mm;
+        }
+        if (typeof rawTime === 'number' && rawTime >= 0 && rawTime < 1) {
+          const totalMinutes = Math.round(rawTime * 24 * 60);
+          const hh = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0');
+          const mm = String(totalMinutes % 60).padStart(2, '0');
+          return hh + 'H' + mm;
+        }
+        const str = String(rawTime || '').trim().toUpperCase();
+        if (!str) return '';
+        const match = str.match(/^(\d{1,2})\s*[:H]\s*(\d{1,2})?$/);
+        if (match) {
+          const hh = String(parseInt(match[1], 10)).padStart(2, '0');
+          const mm = String(parseInt(match[2] || '0', 10)).padStart(2, '0');
+          return hh + 'H' + mm;
+        }
+        return str;
+      }
+
+      function timeToMinutes(formattedTime) {
+        const match = String(formattedTime || '').match(/(\d{1,2})\D+(\d{1,2})/);
+        if (!match) return 9999;
+        return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+      }
+
+      function buildPosterUrl(rawPoster, title) {
+        const trimmed = String(rawPoster || '').trim();
+        if (!trimmed) {
+          return './affiches/' + slugifyTitle(title) + '.jpg';
+        }
+        if (/^(https?:)?\/\//i.test(trimmed) || trimmed.indexOf('./') === 0 || trimmed.indexOf('affiches/') === 0 || trimmed.indexOf('data:') === 0) {
+          return trimmed;
+        }
+        return './affiches/' + trimmed;
+      }
+
+      function createArtDecoPosterFallback(title) {
+        const safeTitle = String(title || 'Cinéma Caméra').toUpperCase();
+        const words = safeTitle.split(/\s+/).filter(Boolean);
+        const lines = [];
+        let current = '';
+
+        words.forEach(function (word) {
+          const candidate = current ? current + ' ' + word : word;
+          if (candidate.length <= 13 || !current) {
+            current = candidate;
+          } else {
+            if (lines.length < 3) lines.push(current);
+            current = word;
+          }
+        });
+        if (current && lines.length < 3) lines.push(current);
+
+        const startY = lines.length === 1 ? 156 : (lines.length === 2 ? 144 : 132);
+        const tspans = lines.map(function (line, idx) {
+          const truncated = line.length > 15 ? line.slice(0, 14) + '…' : line;
+          return '<tspan x="100" y="' + (startY + idx * 24) + '">' + escapeHtml(truncated) + '</tspan>';
+        }).join('');
+
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">' +
+            '<defs>' +
+              '<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#751616"/>' +
+                '<stop offset="55%" stop-color="#3B0D0F"/>' +
+                '<stop offset="100%" stop-color="#180708"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<rect width="200" height="300" fill="url(#bg)"/>' +
+            '<rect x="10" y="10" width="180" height="280" rx="8" fill="none" stroke="#F5C7A9" stroke-opacity="0.45" stroke-width="1.5"/>' +
+            '<rect x="16" y="16" width="168" height="268" rx="5" fill="none" stroke="#F6DFC9" stroke-opacity="0.2" stroke-width="1"/>' +
+            '<text x="100" y="54" text-anchor="middle" fill="#F5C7A9" font-family="Josefin Sans, sans-serif" font-size="13" font-weight="700" letter-spacing="4">CAMERA</text>' +
+            '<line x1="58" y1="66" x2="142" y2="66" stroke="#F5C7A9" stroke-opacity="0.45" stroke-width="1"/>' +
+            '<rect x="96" y="84" width="8" height="8" transform="rotate(45 100 88)" fill="#F5C7A9" fill-opacity="0.8"/>' +
+            '<text text-anchor="middle" fill="#FAF0E6" font-family="Josefin Sans, Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="1.2">' +
+              tspans +
+            '</text>' +
+            '<text x="100" y="262" text-anchor="middle" fill="#F6DFC9" fill-opacity="0.65" font-family="Josefin Sans, sans-serif" font-size="9" letter-spacing="3">MEKNÈS • 1938</text>' +
+          '</svg>';
+
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. CALCUL DES DATES DE LA SEMAINE CINÉMA (MERCREDI -> MARDI)
+       * ------------------------------------------------------------------- */
+      function computeCinemaWeekDates(mercrediIso, customPeriodText) {
+        let baseWed = null;
+        if (mercrediIso) {
+          const parts = String(mercrediIso).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (parts) {
+            baseWed = new Date(parseInt(parts[1], 10), parseInt(parts[2], 10) - 1, parseInt(parts[3], 10), 12, 0, 0);
+          }
+        }
+
+        if (!baseWed || isNaN(baseWed.getTime())) {
+          const now = new Date();
+          baseWed = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+          const diffToWed = (baseWed.getDay() - 3 + 7) % 7;
+          baseWed.setDate(baseWed.getDate() - diffToWed);
+        }
+
+        const map = {};
+        CINEMA_DAYS.forEach(function (day, offset) {
+          const d = new Date(baseWed.getTime());
+          d.setDate(baseWed.getDate() + offset);
+          map[day.key] = {
+            date: d,
+            dayNum: String(d.getDate()).padStart(2, '0'),
+            monthShort: MONTHS_SHORT_FR[d.getMonth()]
+          };
+        });
+
+        const labelEl = document.getElementById('weekRangeLabel');
+        if (labelEl) {
+          if (customPeriodText) {
+            labelEl.textContent = customPeriodText;
+          } else {
+            const first = map.mercredi;
+            const last = map.mardi;
+            labelEl.textContent = 'Du Mer. ' + first.dayNum + ' ' + first.monthShort + ' au Mar. ' + last.dayNum + ' ' + last.monthShort;
+          }
+        }
+
+        return map;
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. REGROUPEMENT DES SÉANCES PAR JOUR & PARTAGE AUTO DES MÉTADONNÉES
+       * ------------------------------------------------------------------- */
+      function getRowField(row, aliases) {
+        const keys = Object.keys(row || {});
+        for (let i = 0; i < keys.length; i++) {
+          const normalizedKey = stripAccents(keys[i]).toLowerCase().trim();
+          if (aliases.indexOf(normalizedKey) !== -1) {
+            return row[keys[i]];
+          }
+        }
+        return '';
+      }
+
+      function buildScheduleFromRows(rows) {
+        const schedule = {};
+        CINEMA_DAYS.forEach(function (d) { schedule[d.key] = []; });
+
+        // Première passe : mutualiser synopsis, affiche et mention pour un même film
+        const filmDirectory = {};
+
+        (rows || []).forEach(function (row) {
+          const rawTitle = String(getRowField(row, ['titre', 'film', 'title']) || '').trim();
+          if (!rawTitle) return;
+          const filmKey = stripAccents(rawTitle).toLowerCase();
+
+          if (!filmDirectory[filmKey]) {
+            filmDirectory[filmKey] = {
+              title: rawTitle,
+              synopsis: '',
+              poster: '',
+              mention: ''
+            };
+          }
+
+          const syn = String(getRowField(row, ['synopsis', 'resume', 'description']) || '').trim();
+          const aff = String(getRowField(row, ['affiche', 'poster', 'image']) || '').trim();
+          const men = String(getRowField(row, ['mention', 'badge', 'tag']) || '').trim();
+
+          if (syn && !filmDirectory[filmKey].synopsis) filmDirectory[filmKey].synopsis = syn;
+          if (aff && !filmDirectory[filmKey].poster) filmDirectory[filmKey].poster = aff;
+          if (men && !filmDirectory[filmKey].mention) filmDirectory[filmKey].mention = men;
+        });
+
+        // Seconde passe : regrouper les horaires par jour, par film et par version
+        const groupedPerDay = {};
+        CINEMA_DAYS.forEach(function (d) { groupedPerDay[d.key] = {}; });
+
+        (rows || []).forEach(function (row) {
+          const rawTitle = String(getRowField(row, ['titre', 'film', 'title']) || '').trim();
+          const dayKey = normalizeDayKey(getRowField(row, ['jour', 'day']));
+          const timeFormatted = normalizeTime(getRowField(row, ['heure', 'horaire', 'time']));
+          if (!rawTitle || !dayKey || !timeFormatted) return;
+
+          const lang = String(getRowField(row, ['langue', 'version', 'lang']) || 'VF').trim().toUpperCase() || 'VF';
+          const filmKey = stripAccents(rawTitle).toLowerCase();
+          const meta = filmDirectory[filmKey] || { title: rawTitle, synopsis: '', poster: '', mention: '' };
+
+          if (!groupedPerDay[dayKey][filmKey]) {
+            groupedPerDay[dayKey][filmKey] = {
+              title: meta.title,
+              synopsis: meta.synopsis || 'Synopsis disponible prochainement au Cinéma Caméra.',
+              mention: meta.mention || '',
+              posterUrl: buildPosterUrl(meta.poster, meta.title),
+              fallbackSvg: createArtDecoPosterFallback(meta.title),
+              langMap: {},
+              earliestMinutes: 9999
+            };
+          }
+
+          const entry = groupedPerDay[dayKey][filmKey];
+          if (!entry.langMap[lang]) {
+            entry.langMap[lang] = [];
+          }
+          if (entry.langMap[lang].indexOf(timeFormatted) === -1) {
+            entry.langMap[lang].push(timeFormatted);
+          }
+
+          const mins = timeToMinutes(timeFormatted);
+          if (mins < entry.earliestMinutes) {
+            entry.earliestMinutes = mins;
+          }
+        });
+
+        // Tri chronologique des horaires et des films de chaque journée
+        CINEMA_DAYS.forEach(function (d) {
+          const filmsObj = groupedPerDay[d.key];
+          const filmsList = Object.keys(filmsObj).map(function (fKey) {
+            const item = filmsObj[fKey];
+            const languageBlocks = Object.keys(item.langMap).map(function (lang) {
+              const sortedTimes = item.langMap[lang].slice().sort(function (a, b) {
+                return timeToMinutes(a) - timeToMinutes(b);
+              });
+              return { lang: lang, times: sortedTimes };
+            });
+
+            return {
+              title: item.title,
+              synopsis: item.synopsis,
+              mention: item.mention,
+              posterUrl: item.posterUrl,
+              fallbackSvg: item.fallbackSvg,
+              languageBlocks: languageBlocks,
+              earliestMinutes: item.earliestMinutes
+            };
+          });
+
+          filmsList.sort(function (a, b) {
+            return a.earliestMinutes - b.earliestMinutes;
+          });
+
+          schedule[d.key] = filmsList;
+        });
+
+        return schedule;
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. RENDU DES PILULES DE JOURS (NAVIGATION TACTILE HORIZONTALE)
+       * ------------------------------------------------------------------- */
+      function renderDayPills() {
+        const container = document.getElementById('dayPillsContainer');
+        if (!container) return;
+
+        container.innerHTML = CINEMA_DAYS.map(function (day) {
+          const isActive = day.key === state.selectedDayKey;
+          const isToday = day.key === state.todayKey;
+          const dateInfo = state.dayDatesMap[day.key];
+          const count = (state.scheduleByDay[day.key] || []).length;
+
+          const baseClasses = 'shrink-0 min-h-[48px] px-3.5 py-1.5 rounded-xl border transition-all duration-200 flex flex-col items-center justify-center select-none focus:outline-none ';
+          const stateClasses = isActive
+            ? 'day-pill-active font-bold scale-[1.02]'
+            : 'bg-card/85 border-parchment/20 text-parchment/90 hover:border-parchment/45 active:scale-95';
+
+          const todayDot = isToday
+            ? '<span class="inline-block w-1.5 h-1.5 rounded-full ' + (isActive ? 'bg-crimson' : 'bg-peach') + ' ml-1 align-middle" title="Aujourd\'hui"></span>'
+            : '';
+
+          return (
+            '<button type="button" role="tab" data-day-key="' + day.key + '" aria-selected="' + (isActive ? 'true' : 'false') + '" class="' + baseClasses + stateClasses + '">' +
+              '<span class="font-deco text-[11px] sm:text-xs uppercase tracking-wider leading-tight flex items-center">' +
+                (isToday ? 'Auj. • ' + escapeHtml(day.shortLabel) : escapeHtml(day.label)) +
+                todayDot +
+              '</span>' +
+              '<span class="text-[11px] leading-tight mt-0.5 ' + (isActive ? 'text-[#3A1414] font-semibold' : 'text-muted') + '">' +
+                (dateInfo ? escapeHtml(dateInfo.dayNum + ' ' + dateInfo.monthShort) : '') +
+                (count === 0 ? ' • —' : '') +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        container.querySelectorAll('button[data-day-key]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetDay = btn.getAttribute('data-day-key');
+            if (!targetDay || targetDay === state.selectedDayKey) return;
+            state.selectedDayKey = targetDay;
+            renderDayPills();
+            renderMoviesForSelectedDay();
+            centerActiveDayPill(true);
+          });
+        });
+      }
+
+      function centerActiveDayPill(smooth) {
+        const container = document.getElementById('dayPillsContainer');
+        if (!container) return;
+        const activeBtn = container.querySelector('button[data-day-key="' + state.selectedDayKey + '"]');
+        if (!activeBtn) return;
+
+        const targetScrollLeft = activeBtn.offsetLeft - (container.clientWidth / 2) + (activeBtn.offsetWidth / 2);
+        container.scrollTo({
+          left: Math.max(0, targetScrollLeft),
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. RENDU DES CARTES FILMS AVEC SYNOPSIS DIRECTEMENT VISIBLE
+       *    Horaires épurés : [ HEURE (pêche) | VERSION (bordeaux) ]
+       * ------------------------------------------------------------------- */
+      function renderMoviesForSelectedDay() {
+        const listEl = document.getElementById('moviesListContainer');
+        const headingEl = document.getElementById('selectedDayHeading');
+        const badgeEl = document.getElementById('filmsCountBadge');
+        if (!listEl) return;
+
+        const dayObj = CINEMA_DAYS.find(function (d) { return d.key === state.selectedDayKey; }) || CINEMA_DAYS[0];
+        const dateInfo = state.dayDatesMap[dayObj.key];
+        const movies = state.scheduleByDay[dayObj.key] || [];
+
+        if (headingEl) {
+          const prefix = dayObj.key === state.todayKey ? "Aujourd'hui • " : '';
+          const dateSuffix = dateInfo ? ' ' + dateInfo.dayNum + ' ' + dateInfo.monthShort : '';
+          headingEl.textContent = prefix + dayObj.label + dateSuffix;
+        }
+
+        if (badgeEl) {
+          const totalSessions = movies.reduce(function (acc, m) {
+            return acc + m.languageBlocks.reduce(function (sum, b) { return sum + b.times.length; }, 0);
+          }, 0);
+          badgeEl.textContent = movies.length + ' ' + (movies.length > 1 ? 'films' : 'film') + ' • ' + totalSessions + ' ' + (totalSessions > 1 ? 'séances' : 'séance');
+        }
+
+        if (movies.length === 0) {
+          listEl.innerHTML =
+            '<div class="rounded-2xl film-card p-7 text-center space-y-2 animate-card-in">' +
+              '<p class="font-deco uppercase tracking-widest text-parchment text-sm">Aucune séance programmée</p>' +
+              '<p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">Sélectionnez un autre jour de la semaine ci-dessus pour découvrir les horaires.</p>' +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = movies.map(function (movie, index) {
+          const animDelay = Math.min(index * 45, 220);
+
+          const mentionBadgeHtml = movie.mention
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-peach/95 text-[#220A0A] font-deco text-[10px] font-extrabold tracking-[0.18em] uppercase shadow-sm">' +
+                escapeHtml(movie.mention) +
+              '</span>'
+            : '';
+
+          // Blocs horaires directs sans répétition du jour : [ HEURE (pêche) | VERSION (bordeaux) ]
+          const sessionsHtml = movie.languageBlocks.map(function (block) {
+            return block.times.map(function (time) {
+              return (
+                '<div class="inline-flex items-stretch rounded-lg overflow-hidden border border-parchment/35 shadow-sm">' +
+                  '<span class="px-3 py-1 bg-peach text-[#240B0B] font-extrabold text-xs sm:text-sm tracking-wide flex items-center">' +
+                    escapeHtml(time) +
+                  '</span>' +
+                  '<span class="px-2.5 py-1 bg-crimson text-parchment text-[10px] sm:text-[11px] font-bold tracking-wider uppercase flex items-center border-l border-parchment/25">' +
+                    escapeHtml(block.lang) +
+                  '</span>' +
+                '</div>'
+              );
+            }).join('');
+          }).join('');
+
+          return (
+            '<article class="film-card rounded-2xl overflow-hidden animate-card-in" style="animation-delay: ' + animDelay + 'ms">' +
+              '<div class="p-3.5 sm:p-4 flex gap-3.5 sm:gap-4 items-start">' +
+
+                '<div class="w-[92px] sm:w-[112px] aspect-[2/3] shrink-0 rounded-xl overflow-hidden bg-velvet border border-parchment/35 shadow-md relative">' +
+                  '<img src="' + escapeHtml(movie.posterUrl) + '" data-fallback="' + escapeHtml(movie.fallbackSvg) + '" alt="Affiche de ' + escapeHtml(movie.title) + '" loading="lazy" class="poster-img w-full h-full object-cover block" />' +
+                '</div>' +
+
+                '<div class="flex-1 min-w-0 flex flex-col">' +
+                  (mentionBadgeHtml ? '<div class="mb-1.5">' + mentionBadgeHtml + '</div>' : '') +
+
+                  '<div>' +
+                    '<div class="inline-block title-cartouche rounded-lg px-3 py-1 max-w-full">' +
+                      '<h3 dir="auto" class="font-deco text-sm sm:text-base font-extrabold leading-snug tracking-wider uppercase truncate">' +
+                        escapeHtml(movie.title) +
+                      '</h3>' +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div class="mt-2.5 flex flex-wrap gap-2">' +
+                    sessionsHtml +
+                  '</div>' +
+
+                  '<p dir="auto" class="mt-2.5 pt-2.5 border-t border-parchment/15 text-xs sm:text-sm text-cream/90 leading-relaxed">' +
+                    escapeHtml(movie.synopsis) +
+                  '</p>' +
+                '</div>' +
+
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('img.poster-img').forEach(function (img) {
+          img.addEventListener('error', function () {
+            const fallback = img.getAttribute('data-fallback');
+            if (fallback && img.src !== fallback) {
+              img.src = fallback;
+            }
+          }, { once: true });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. LECTURE AUTOMATIQUE DE ./programme.xlsx (ANTI-CACHE GITHUB)
+       *    Lit l'onglet 1 (Programme) et, s'il existe, l'onglet Infos_Semaine
+       * ------------------------------------------------------------------- */
+      function parseWorkbookArrayBuffer(arrayBuffer) {
+        if (typeof XLSX === 'undefined') {
+          throw new Error('SheetJS indisponible');
+        }
+        const workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) return { rows: [], meta: {} };
+
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName], { defval: '' });
+        const meta = {};
+
+        const infoSheetName = workbook.SheetNames.find(function (name) {
+          return name.toLowerCase().indexOf('info') !== -1;
+        });
+
+        if (infoSheetName) {
+          const infoRows = XLSX.utils.sheet_to_json(workbook.Sheets[infoSheetName], { header: 1, defval: '' });
+          infoRows.forEach(function (r) {
+            const key = String(r[0] || r[1] || '').trim().toLowerCase();
+            const val = String(r[1] && key === String(r[0] || '').trim().toLowerCase() ? r[1] : (r[2] || '')).trim();
+            if (key === 'mercredi_debut' && val) meta.mercrediDebut = val;
+            if (key === 'texte_periode' && val) meta.textePeriode = val;
+          });
+        }
+
+        return { rows: rows, meta: meta };
+      }
+
+      function applyProgrammeData(rows, meta) {
+        if (meta && (meta.mercrediDebut || meta.textePeriode)) {
+          state.dayDatesMap = computeCinemaWeekDates(meta.mercrediDebut, meta.textePeriode);
+        }
+
+        state.scheduleByDay = buildScheduleFromRows(rows);
+
+        if ((state.scheduleByDay[state.selectedDayKey] || []).length === 0) {
+          const firstNonEmpty = CINEMA_DAYS.find(function (d) {
+            return (state.scheduleByDay[d.key] || []).length > 0;
+          });
+          if (firstNonEmpty) {
+            state.selectedDayKey = firstNonEmpty.key;
+          }
+        }
+
+        renderDayPills();
+        renderMoviesForSelectedDay();
+        centerActiveDayPill(true);
+      }
+
+      async function loadPublicProgrammeExcel() {
+        try {
+          const response = await fetch('./programme.xlsx?v=' + Date.now(), { cache: 'no-store' });
+          if (!response.ok) {
+            throw new Error('programme.xlsx absent');
+          }
+          const contentType = response.headers.get('content-type') || '';
+          if (contentType.indexOf('text/html') !== -1) {
+            throw new Error('Page HTML recue a la place du fichier Excel');
+          }
+
+          const buffer = await response.arrayBuffer();
+          const parsed = parseWorkbookArrayBuffer(buffer);
+          if (parsed.rows && parsed.rows.length > 0) {
+            applyProgrammeData(parsed.rows, parsed.meta);
+          }
+        } catch (_err) {
+          // Conserve silencieusement la programmation par défaut déjà affichée
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. INITIALISATION
+       * ------------------------------------------------------------------- */
+      function init() {
+        applyProgrammeData(FALLBACK_ROWS, {
+          mercrediDebut: DEFAULT_WEEK_START_ISO,
+          textePeriode: DEFAULT_PERIOD_TEXT
+        });
+        requestAnimationFrame(function () {
+          centerActiveDayPill(false);
+        });
+        loadPublicProgrammeExcel();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
